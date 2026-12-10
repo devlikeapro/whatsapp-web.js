@@ -1232,16 +1232,21 @@ exports.LoadUtils = () => {
             const lastReceivedKeyId = chat.lastReceivedKey
                 ? window.WWebJS.GetSerialized(chat.lastReceivedKey)
                 : null;
-            const lastMessage = lastReceivedKeyId
-                ? window
-                      .require('WAWebCollections')
-                      .Msg.get(lastReceivedKeyId) ||
-                  (
-                      await window
+            // lastReceivedKey can point to a non-message (sent poll vote)
+            const lastMessage =
+                (lastReceivedKeyId
+                    ? window
                           .require('WAWebCollections')
-                          .Msg.getMessagesById([lastReceivedKeyId])
-                  )?.messages?.[0]
-                : null;
+                          .Msg.get(lastReceivedKeyId) ||
+                      (
+                          await window
+                              .require('WAWebCollections')
+                              .Msg.getMessagesById([lastReceivedKeyId])
+                      )?.messages?.[0]
+                    : null) ||
+                window
+                    .require('WAWebChatGetMessage')
+                    ?.getLastReceivedMsg(chat);
             lastMessage &&
                 (model.lastMessage =
                     window.WWebJS.getMessageModel(lastMessage));
