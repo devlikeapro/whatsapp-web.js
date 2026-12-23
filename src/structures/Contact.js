@@ -216,14 +216,16 @@ class Contact extends Base {
     async getAbout() {
         const about = await this.client.pupPage.evaluate(async (contactId) => {
             const wid = window.require('WAWebWidFactory').createWid(contactId);
-            return window
-                .require('WAWebContactStatusBridge')
-                .getStatus({ token: '', wid: wid });
+            const res = await window
+                .require('WAWebContactTextStatusBridge')
+                .getTextStatus(wid);
+            if (res.error) return null;
+            return res.text;
         }, this.id._serialized);
 
-        if (typeof about.status !== 'string') return null;
+        if (typeof about !== 'string') return null;
 
-        return about.status;
+        return about;
     }
 
     /**
