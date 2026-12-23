@@ -220,18 +220,29 @@ class GroupChat extends Chat {
                         ) {
                             const groupName =
                                 group.formattedTitle || group.name;
-                            const res = await window
-                                .require('WAWebChatSendMessages')
-                                .sendGroupInviteMessage(
-                                    userChat,
-                                    window.WWebJS.GetSerialized(group.id),
-                                    groupName,
-                                    rpcResult.inviteV4Code,
-                                    rpcResult.inviteV4CodeExp,
-                                    comment,
-                                    await window.WWebJS.getProfilePicThumbToBase64(
-                                        groupWid,
-                                    ),
+                            const WAWebChatSendGroupInviteMessage =
+                                await window.WWebJS.requireLazy(
+                                    'WAWebChatSendGroupInviteMessage',
+                                    {
+                                        'WAWebGroupsV4InviteFlow.react':
+                                            'WAWebGroupsV4InviteFlowLoadable',
+                                    },
+                                );
+                            const res =
+                                await WAWebChatSendGroupInviteMessage.sendGroupInviteMessage(
+                                    {
+                                        chat_: userChat,
+                                        gid: window.WWebJS.GetSerialized(
+                                            group.id,
+                                        ),
+                                        name: groupName,
+                                        code: rpcResult.inviteV4Code,
+                                        exp: rpcResult.inviteV4CodeExp,
+                                        caption: comment,
+                                        thumb: await window.WWebJS.getProfilePicThumbToBase64(
+                                            groupWid,
+                                        ),
+                                    },
                                 );
                             isInviteV4Sent = res.messageSendResult === 'OK';
                         }

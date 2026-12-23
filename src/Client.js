@@ -2796,25 +2796,35 @@ class Client extends EventEmitter {
                         window
                             .require('WAWebCollections')
                             .Contact.gadd(participant.wid, { silent: true });
-                        const addParticipantResult = await window
-                            .require('WAWebChatSendMessages')
-                            .sendGroupInviteMessage(
-                                window
-                                    .require('WAWebCollections')
-                                    .Chat.get(participant.wid) ||
-                                    (await window
-                                        .require('WAWebCollections')
-                                        .Chat.find(participant.wid)),
-                                window.WWebJS.GetSerialized(
-                                    createGroupResult.wid,
-                                ),
-                                createGroupResult.subject,
-                                participant.invite_code,
-                                participant.invite_code_exp,
-                                comment,
-                                await window.WWebJS.getProfilePicThumbToBase64(
-                                    createGroupResult.wid,
-                                ),
+                        const WAWebChatSendGroupInviteMessage =
+                            await window.WWebJS.requireLazy(
+                                'WAWebChatSendGroupInviteMessage',
+                                {
+                                    'WAWebGroupsV4InviteFlow.react':
+                                        'WAWebGroupsV4InviteFlowLoadable',
+                                },
+                            );
+                        const addParticipantResult =
+                            await WAWebChatSendGroupInviteMessage.sendGroupInviteMessage(
+                                {
+                                    chat_:
+                                        window
+                                            .require('WAWebCollections')
+                                            .Chat.get(participant.wid) ||
+                                        (await window
+                                            .require('WAWebCollections')
+                                            .Chat.find(participant.wid)),
+                                    gid: window.WWebJS.GetSerialized(
+                                        createGroupResult.wid,
+                                    ),
+                                    name: createGroupResult.subject,
+                                    code: participant.invite_code,
+                                    exp: participant.invite_code_exp,
+                                    caption: comment,
+                                    thumb: await window.WWebJS.getProfilePicThumbToBase64(
+                                        createGroupResult.wid,
+                                    ),
+                                },
                             );
                         isInviteV4Sent =
                             addParticipantResult.messageSendResult === 'OK';
