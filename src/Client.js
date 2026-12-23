@@ -2332,9 +2332,12 @@ class Client extends EventEmitter {
      */
     async setStatus(status) {
         await this.pupPage.evaluate(async (status) => {
-            return await window
-                .require('WAWebContactStatusBridge')
-                .setMyStatus(status);
+            const res = await window
+                .require('WAWebContactTextStatusBridge')
+                .setTextStatus(status, null, null);
+            if (res?.result !== 'SUCCESS') {
+                throw new Error(`Failed to set status: ${JSON.stringify(res)}`);
+            }
         }, status);
     }
 
